@@ -1,0 +1,2374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Space Defense Grid</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            color: #fff;
+        }
+        
+        .game-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .game-title {
+            font-size: 48px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #fff;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+        
+
+        
+        .game-description {
+            max-width: 600px;
+            text-align: left;
+            line-height: 1.6;
+            color: #ccc;
+        }
+        
+        .game-description p {
+            margin: 15px 0;
+        }
+        
+        .game-description ul {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+        
+        .game-description li {
+            margin: 8px 0;
+        }
+        
+        .game-description strong {
+            color: #fff;
+        }
+        
+        .launch-button {
+            background: #0f0;
+            color: #000;
+            border: none;
+            padding: 15px 40px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            margin: 20px 10px 10px 10px;
+        }
+        
+        .launch-button:hover {
+            background: #00ff00;
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.5);
+        }
+        
+        .reset-button {
+            background: #666;
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            font-size: 14px;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+            margin: 10px;
+        }
+        
+        .reset-button:hover {
+            background: #888;
+        }
+        
+        #splashScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: #000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 99999;
+            color: #fff;
+            font-family: Arial, sans-serif;
+            overflow: visible;
+            padding-bottom: 100px;
+        }
+        
+        .space-stars {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: #fff;
+            border-radius: 50%;
+            animation: fly-by 3s linear infinite;
+        }
+        
+        @keyframes fly-by {
+            0% {
+                transform: translateX(100vw) translateY(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateX(-10px) translateY(0);
+                opacity: 0;
+            }
+        }
+        
+        .splash-title {
+            font-size: 48px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px rgba(0, 255, 0, 0.5);
+        }
+        
+        .splash-subtitle {
+            font-size: 24px;
+            margin-bottom: 40px;
+            color: #0f0;
+        }
+        
+        .splash-text {
+            font-size: 18px;
+            text-align: center;
+            max-width: 600px;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+        
+        .splash-progress {
+            width: 300px;
+            height: 4px;
+            background: #333;
+            border-radius: 2px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+        
+        .splash-progress-bar {
+            height: 100%;
+            background: #0f0;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        .splash-launch-button {
+            background: #0f0;
+            color: #000;
+            border: none;
+            padding: 15px 40px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.5s ease;
+            text-transform: uppercase;
+            margin-top: 30px;
+            opacity: 1;
+            z-index: 100000;
+            position: fixed;
+            bottom: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: block;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+        
+        .splash-launch-button:hover {
+            background: #00ff00;
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.5);
+        }
+        
+        .splash-launch-button.fade-in {
+            opacity: 1;
+        }
+        
+        .splash-hidden {
+            display: none;
+        }
+        
+        #resetBtnContainer {
+            position: absolute;
+            top: -50px;
+            right: 0;
+            z-index: 100;
+        }
+        
+        #launchOverlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 1000;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            display: none;
+        }
+        
+        /* Fullscreen reset button positioning */
+        #gameContainer:fullscreen #resetBtnContainer {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            top: auto;
+            right: auto;
+        }
+        
+        #gameContainer:-webkit-full-screen #resetBtnContainer {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            top: auto;
+            right: auto;
+        }
+        
+        #gameContainer:-moz-full-screen #resetBtnContainer {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            top: auto;
+            right: auto;
+        }
+        
+        #gameContainer {
+            position: relative;
+            border: 2px solid #333;
+            margin-top: 20px;
+        }
+        
+        #gameCanvas {
+            display: block;
+            background: #111;
+        }
+        
+        #ui {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            z-index: 10;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        #enemiesRemaining {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 14px;
+            text-align: center;
+        }
+        
+        #menu {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            z-index: 20;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 20px;
+            border-radius: 10px;
+        }
+        
+        button {
+            background: #333;
+            color: #fff;
+            border: 2px solid #666;
+            padding: 10px 20px;
+            margin: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            border-radius: 5px;
+        }
+        
+        button:hover {
+            background: #555;
+        }
+        
+        .upgrade-button {
+            background: #0f0;
+            color: #000;
+            border: 2px solid #0f0;
+            padding: 15px 30px;
+            margin: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .upgrade-button:hover {
+            background: #00ff00;
+            border-color: #fff;
+            transform: scale(1.05);
+        }
+        
+
+        
+        .hidden {
+            display: none;
+        }
+        
+        #turretCount {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 10;
+            font-size: 14px;
+        }
+        
+        #creditsDisplay {
+            position: absolute;
+            top: 50px;
+            right: 10px;
+            z-index: 10;
+            font-size: 14px;
+        }
+        
+        #gameSpeedDisplay {
+            position: absolute;
+            top: 90px;
+            right: 10px;
+            z-index: 10;
+            font-size: 14px;
+        }
+        
+        #spriteSelector {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            z-index: 10;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #666;
+            display: none;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .spriteOption {
+            display: block;
+            width: 100%;
+            margin: 5px 0;
+            padding: 8px;
+            background: #333;
+            color: #fff;
+            border: 2px solid #666;
+            border-radius: 5px;
+            cursor: pointer;
+            text-align: center;
+        }
+        
+        .spriteOption:hover {
+            background: #555;
+        }
+        
+        .spriteOption.selected {
+            background: #0f0;
+            color: #000;
+        }
+        
+        .spriteOption.locked {
+            background: #333;
+            color: #666;
+            cursor: not-allowed;
+        }
+        
+        .spriteOption.locked:hover {
+            background: #333;
+        }
+        
+        .spriteOption.hidden {
+            display: none;
+        }
+        
+        #volumeControl {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #666;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+
+        
+
+        
+        #volumeControl label {
+            color: #fff;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        
+        #volumeSlider {
+            width: 100px;
+            height: 6px;
+            background: #333;
+            border-radius: 3px;
+            outline: none;
+            -webkit-appearance: none;
+        }
+        
+        #volumeSlider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            background: #0f0;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        
+        #volumeSlider::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            background: #0f0;
+            border-radius: 50%;
+            cursor: pointer;
+            border: none;
+        }
+        
+        #unlockPopup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.9);
+            border: 3px solid #0f0;
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            z-index: 1000;
+            display: none;
+            animation: popupGlow 2s ease-in-out;
+        }
+        
+        @keyframes popupGlow {
+            0%, 100% { box-shadow: 0 0 20px #0f0; }
+            50% { box-shadow: 0 0 40px #0f0, 0 0 60px #0f0; }
+        }
+        
+        #unlockPopup h2 {
+            color: #0f0;
+            margin: 0 0 15px 0;
+            font-size: 24px;
+        }
+        
+        #unlockPopup p {
+            color: #fff;
+            margin: 10px 0;
+            font-size: 16px;
+        }
+        
+        #unlockPopup button {
+            background: #0f0;
+            color: #000;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 15px;
+        }
+        
+        #unlockPopup button:hover {
+            background: #00ff00;
+        }
+    </style>
+</head>
+<body>
+            <div id="splashScreen">
+            <div class="space-stars" id="spaceStars"></div>
+            <div class="splash-title">VOID SENTINELS</div>
+            <div class="splash-subtitle">Defend the Void</div>
+            <div class="splash-text">Loading game assets and initializing defense protocols...</div>
+            <div class="splash-progress">
+                <div class="splash-progress-bar" id="progressBar"></div>
+            </div>
+            <div class="splash-text" id="loadingText">Initializing...</div>
+                            <button class="splash-launch-button" id="splashLaunchBtn" style="display: none; opacity: 0; visibility: hidden;">Launch Game</button>
+        </div>
+    
+    <div id="volumeControl">
+        <label for="volumeSlider">🔊</label>
+        <input type="range" id="volumeSlider" min="0" max="100" value="100" step="1">
+
+    </div>
+    
+    <div class="game-wrapper">
+                <div id="resetBtnContainer" style="display: none;">
+            <button class="reset-button" id="resetBtn">Reset Game</button>
+        </div>
+        
+        <div id="gameContainer">
+            <canvas id="gameCanvas" width="800" height="600"></canvas>
+            <div id="ui">
+                <div>Wave: <span id="wave">1</span></div>
+                <div>Score: <span id="score">0</span></div>
+                <div>HP: <span id="lives">10</span></div>
+            </div>
+            <div id="enemiesRemaining">
+                <div>Enemies: <span id="enemiesRemainingDisplay">0</span></div>
+            </div>
+            <div id="turretCount">
+                <div>Units: <span id="turretCountDisplay">0</span></div>
+            </div>
+            <div id="creditsDisplay">
+                <div>Credits: <span id="credits">100</span></div>
+            </div>
+            <div id="gameSpeedDisplay">
+                <div>Game Speed: <span id="gameSpeedDisplay">Normal</span></div>
+            </div>
+            <div id="logControl" style="display: none;">
+                <button id="saveLogBtn" style="background: #333; color: #fff; border: 1px solid #666; padding: 5px 10px; cursor: pointer; border-radius: 3px; font-size: 12px;">Save Log</button>
+            </div>
+            
+            <div id="launchOverlay">
+                <button class="launch-button" id="launchBtn">Launch Game</button>
+            </div>
+            
+            <div id="spriteSelector">
+                <h3 style="margin: 0 0 10px 0; text-align: center;">Unit Select</h3>
+                <button class="spriteOption selected" data-sprite="player">Soldier (100)</button>
+            </div>
+            
+            <div id="unlockPopup">
+                <h2>🎉 New Soldier Unlocked!</h2>
+                <p>You've unlocked the <strong>Zapper</strong>!</p>
+                <p>This powerful soldier fires lightning bolts with enhanced damage and range.</p>
+                <button onclick="closeUnlockPopup()">Continue</button>
+            </div>
+
+            <div id="menu">
+                <h1>Space Defense Grid</h1>
+                <button id="startBtn">Start Game</button>
+                <button id="levelSelectBtn" style="display: none;">Level Select</button>
+                <button id="resetBtn" style="position: absolute; bottom: 10px; left: 10px; background: #333; color: #fff; border: 1px solid #666; padding: 5px 10px; cursor: pointer; border-radius: 3px; font-size: 12px;">Reset Game</button>
+            </div>
+            
+            <div id="levelSelect" class="hidden">
+                <h1>Level Select</h1>
+                <button id="wave1Btn">Wave 1</button>
+                <button id="wave6Btn" style="display: none;">Wave 6</button>
+                <button id="backToMenuBtn">Back to Menu</button>
+            </div>
+        </div>
+        
+        <div class="game-info">
+            <div class="game-title">Void Sentinels</div>
+            <div class="game-description">
+                <p>Void Sentinels is a strategic tower defense game where you must protect your base from waves of alien invaders. Place defensive units strategically along the enemy path to stop them before they reach your base.</p>
+                
+                <p><strong>How to Play:</strong></p>
+                <ul>
+                    <li><strong>Click</strong> anywhere on the map to place defensive units</li>
+                    <li><strong>Units</strong> automatically target and fire at approaching enemies</li>
+                    <li><strong>Credits</strong> are earned each wave (100 credits per wave) to purchase more units</li>
+                    <li><strong>Upgrades</strong> are awarded between waves to improve your defenses</li>
+                    <li><strong>Survive</strong> all enemy waves to advance to the next level</li>
+                </ul>
+                
+                <p><strong>Controls:</strong></p>
+                <ul>
+                    <li><strong>Mouse</strong> - Click to place units</li>
+                    <li><strong>Game Speed</strong> - Click the speed button to change game speed</li>
+                    <li><strong>Volume</strong> - Adjust with the slider in the top-left</li>
+                    <li><strong>Fullscreen</strong> - Click the ⛶ button for immersive gameplay</li>
+                </ul>
+                
+                <p><strong>Strategy:</strong> Position your units near path curves and intersections for maximum coverage. Different unit types have varying damage, range, and costs. Choose wisely!</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Logging system
+        let currentLogFile = null;
+        let logBuffer = [];
+        
+        function createLogEntry(level, message, data = null) {
+            const now = new Date();
+            const timestamp = now.toLocaleString();
+            const logEntry = {
+                timestamp: timestamp,
+                level: level,
+                message: message,
+                data: data
+            };
+            
+            // Console output
+            console.log(`[${level.toUpperCase()}] ${message}`, data || '');
+            
+            // Add to buffer
+            logBuffer.push(logEntry);
+            
+            // Write to file if we have a current log file
+            if (currentLogFile) {
+                writeLogToFile(logEntry);
+            }
+            
+            return logEntry;
+        }
+        
+        function initializeLogFile() {
+            const now = new Date();
+            const filename = `${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')}.${String(now.getFullYear()).slice(-2)}-${String(now.getHours()).padStart(2, '0')}.${String(now.getMinutes()).padStart(2, '0')}.${String(now.getSeconds()).padStart(2, '0')}.log`;
+            currentLogFile = filename;
+            
+            // Create initial log entry
+            const initialEntry = `[${now.toLocaleString()}] [INFO] Log file created: ${filename}\n`;
+            
+            // Write to file using fetch to local server
+            fetch('/write-log', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    filename: filename,
+                    content: initialEntry
+                })
+            }).catch(e => {
+                console.log('Could not write to log file (server not running):', e.message);
+            });
+            
+            createLogEntry('info', `Log file initialized: ${filename}`);
+        }
+        
+        function writeLogToFile(logEntry) {
+            if (!currentLogFile) return;
+            
+            const logLine = `[${logEntry.timestamp}] [${logEntry.level.toUpperCase()}] ${logEntry.message}${logEntry.data ? ' - ' + JSON.stringify(logEntry.data) : ''}\n`;
+            
+            // Write to file using fetch to local server
+            fetch('/append-log', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    filename: currentLogFile,
+                    content: logLine
+                })
+            }).catch(e => {
+                console.log('Could not write to log file (server not running):', e.message);
+            });
+        }
+        
+        function saveLogToFile() {
+            if (logBuffer.length === 0) {
+                createLogEntry('warn', 'No log entries to save');
+                return;
+            }
+            
+            const now = new Date();
+            const filename = `${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')}.${String(now.getFullYear()).slice(-2)}-${String(now.getHours()).padStart(2, '0')}.${String(now.getMinutes()).padStart(2, '0')}.${String(now.getSeconds()).padStart(2, '0')}.log`;
+            
+            const logContent = logBuffer.map(entry => 
+                `[${entry.timestamp}] [${entry.level.toUpperCase()}] ${entry.message}${entry.data ? ' - ' + JSON.stringify(entry.data) : ''}`
+            ).join('\n');
+            
+            // Create download link for log file
+            const blob = new Blob([logContent], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.style.display = 'none';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            createLogEntry('info', `Log file saved: ${filename}`);
+        }
+        
+        // Game state
+        const game = {
+            canvas: null,
+            ctx: null,
+            isRunning: false,
+            wave: 1,
+            score: 0,
+            lives: 100,
+            enemies: [],
+            turrets: [],
+            bullets: [],
+            path: [],
+            turretsPlaced: 0,
+            maxTurrets: 3,
+            gridSize: 40,
+            mouseX: 0,
+            mouseY: 0,
+            sprites: {},
+            audio: {},
+            waveInProgress: false,
+            currentMusic: null,
+            gameMusicTracks: [],
+            showingUpgrades: false,
+            turretDamage: 25,
+            turretRange: 120,
+            turretFireRate: 600, // Faster firing for better balance
+            fastForward: false,
+            gameSpeed: 1,
+            unlockedWave6: false,
+            backgroundImage: null,
+            // Wave tracking
+            enemiesSpawned: 0,
+            enemiesDefeated: 0,
+            totalEnemiesInWave: 0,
+            // Sprite selection
+            selectedSprite: 'player',
+            // Unlocked sprites
+            unlockedSprites: ['player'],
+            // Money system
+            credits: 100,
+            // Unlock popup state
+            showingUnlockPopup: false,
+            // Menu music state
+            menuMusicStarted: false,
+            // Logging
+            logEntries: []
+        };
+
+        // Path points for enemies to follow
+        let pathPoints = [
+            {x: -50, y: 300},
+            {x: 100, y: 300},
+            {x: 100, y: 100},
+            {x: 300, y: 100},
+            {x: 300, y: 500},
+            {x: 500, y: 500},
+            {x: 500, y: 200},
+            {x: 700, y: 200},
+            {x: 850, y: 200} // End point
+        ];
+
+        // Initialize game
+        function init() {
+            createLogEntry('info', 'Starting game initialization');
+            game.canvas = document.getElementById('gameCanvas');
+            game.ctx = game.canvas.getContext('2d');
+            
+            // Set up event listeners
+            game.canvas.addEventListener('click', handleClick);
+            game.canvas.addEventListener('mousemove', handleMouseMove);
+            
+            document.getElementById('startBtn').addEventListener('click', startGame);
+            document.getElementById('levelSelectBtn').addEventListener('click', showLevelSelect);
+            document.getElementById('wave1Btn').addEventListener('click', () => startFromWave(1));
+            document.getElementById('wave6Btn').addEventListener('click', () => startFromWave(6));
+            document.getElementById('backToMenuBtn').addEventListener('click', showMainMenu);
+            document.getElementById('gameSpeedDisplay').addEventListener('click', toggleFastForward);
+            document.getElementById('saveLogBtn').addEventListener('click', saveLogToFile);
+            
+            // Add click listener to start music if blocked
+            document.addEventListener('click', () => {
+                if (game.audio.menu && game.audio.menu.paused) {
+                    game.audio.menu.play().catch(e => console.log('[AUDIO] Menu music still blocked'));
+                }
+            }, { once: true });
+            
+            // Set up volume control
+            setupVolumeControl();
+            
+            // Set up sprite selector
+            setupSpriteSelector();
+            
+            // Load sprites
+            loadSprites();
+            
+            // Load and start menu music
+            loadMusic();
+            
+            // Reset game state on page load
+            resetGameState();
+            
+            // Ensure menu music is playing after initialization
+            setTimeout(() => {
+                if (game.audio.menu && game.audio.menu.paused) {
+                    console.log('[AUDIO] Attempting to start menu music after initialization');
+                    game.audio.menu.play().catch(e => console.log('[AUDIO] Menu music still blocked after init'));
+                }
+            }, 1000);
+            
+
+            
+            // Start game loop
+            gameLoop();
+        }
+
+        function loadSprites() {
+            // Load sprite images
+            const spriteFiles = {
+                'enemy_basic': 'Sprites/enemy_basic_1.png',
+                'enemy_tank': 'Sprites/enemy_tank_1.png',
+                'enemy_spider': 'Sprites/enemy_spider_1.png',
+                'player': 'Sprites/player_1.png',
+                'player_zap': 'Sprites/Player_zap.png',
+                'bullet': 'Sprites/bullet_1.png',
+                'bolt': 'Sprites/bolt_1.png',
+                'boss_disruptor': 'Sprites/boss_disruptor.png'
+            };
+
+            let loadedSprites = 0;
+            const totalSprites = Object.keys(spriteFiles).length;
+
+            for (let [key, src] of Object.entries(spriteFiles)) {
+                const img = new Image();
+                img.onload = () => {
+                    loadedSprites++;
+                    if (loadedSprites === totalSprites) {
+                        console.log('All sprites loaded!');
+                        loadBackground();
+                    }
+                };
+                img.src = src;
+                game.sprites[key] = img;
+            }
+        }
+
+        function loadBackground() {
+            game.backgroundImage = new Image();
+            game.backgroundImage.onload = () => {
+                console.log('Background loaded successfully!');
+                createLogEntry('info', 'Background image loaded successfully');
+            };
+            game.backgroundImage.onerror = () => {
+                console.log('Failed to load background image');
+                createLogEntry('error', 'Failed to load background image');
+            };
+            game.backgroundImage.src = 'Backgrounds/Zone_1.png';
+            console.log('Attempting to load background: Backgrounds/Zone_1.png');
+            createLogEntry('info', 'Loading background image: Backgrounds/Zone_1.png');
+        }
+
+        function loadMusic() {
+            // Load menu music
+            const menuMusic = new Audio('Music/Menu.wav');
+            menuMusic.loop = true;
+            menuMusic.volume = 0.5; // Set initial volume to 50%
+            game.audio.menu = menuMusic;
+            
+
+            
+            // Load game music tracks (excluding menu, end credits, disruptor, and octonomous from shuffle)
+            const gameMusicFiles = [
+                'Music/Night.wav',
+                'Music/Layers of Hell.wav',
+                'Music/Level 6.wav',
+                'Music/Tough Level.wav',
+                'Music/CyberShift.wav',
+                'Music/Pong Balls.wav',
+                'Music/Matrix Rush.wav',
+                'Music/Xeno Soldier.wav',
+                'Music/Disruptor.wav' // Added back for Wave 5
+            ];
+            
+            gameMusicFiles.forEach(file => {
+                const audio = new Audio(file);
+                audio.loop = true;
+                audio.volume = 0.5; // Set initial volume to 50%
+                game.gameMusicTracks.push(audio);
+            });
+            
+            // Menu music will be started by splash screen launch button
+            console.log('[AUDIO] Menu music ready - will start on first user interaction');
+            
+            // Ensure volume is set to 50% for all audio
+            console.log('[AUDIO] Setting all audio volume to 50%');
+        }
+
+        function startGame() {
+            // Always start from wave 1 unless wave 5 has been beaten
+            createLogEntry('info', 'Starting new game');
+            
+            // Stop any existing music before starting new game
+            stopAllGameMusic();
+            
+            // Hide the launch overlay and splash screen
+            const launchOverlay = document.getElementById('launchOverlay');
+            if (launchOverlay) {
+                launchOverlay.style.display = 'none';
+            }
+            
+            // Also hide splash screen to prevent softlock
+            const splashScreen = document.getElementById('splashScreen');
+            if (splashScreen) {
+                splashScreen.classList.add('splash-hidden');
+            }
+            
+            resetGameState();
+            
+            // Ensure speed is reset to 1x for new game
+            game.gameSpeed = 1;
+            game.fastForward = false;
+            
+            startFromWave(1);
+        }
+
+        function startFromWave(waveNumber) {
+            game.isRunning = true;
+            game.wave = waveNumber;
+            game.score = 0;
+            game.lives = 100;
+            game.credits = 100; // Start with 100 credits for wave 1
+            game.enemies = [];
+            game.turrets = [];
+            game.bullets = [];
+            game.turretsPlaced = 0;
+            game.waveInProgress = false;
+            
+            // Stop menu music and start game music
+            if (game.audio.menu) {
+                console.log('[AUDIO] Stopping menu music');
+                game.audio.menu.pause();
+                game.audio.menu.currentTime = 0;
+                game.audio.menu.muted = true;
+                
+                // Ensure menu music is completely stopped before starting game music
+                setTimeout(() => {
+                    // Double-check menu music is stopped
+                    if (game.audio.menu) {
+                        game.audio.menu.pause();
+                        game.audio.menu.currentTime = 0;
+                        game.audio.menu.muted = true;
+                    }
+                    
+                    // Stop any currently playing game music first
+                    stopAllGameMusic();
+                    
+                    // Start game music based on wave
+                    if (game.wave === 5) {
+                        // Wave 5 always plays Disruptor.wav
+                        const disruptorTrack = game.gameMusicTracks.find(track => track.src.includes('Disruptor.wav'));
+                        if (disruptorTrack) {
+                            console.log('[AUDIO] Starting Disruptor.wav for Wave 5');
+                            disruptorTrack.play().then(() => {
+                                console.log('[AUDIO] Disruptor music started successfully');
+                            }).catch(e => {
+                                console.log('[AUDIO] Disruptor music autoplay blocked:', e);
+                            });
+                            game.currentMusic = disruptorTrack;
+                        } else {
+                            // Fallback to random track if Disruptor not found
+                            startRandomGameMusic();
+                        }
+                    } else {
+                        // Other waves use random selection
+                        startRandomGameMusic();
+                    }
+                }, 200); // Increased delay to ensure menu music stops
+            }
+            
+
+            
+            document.getElementById('menu').classList.add('hidden');
+            document.getElementById('levelSelect').classList.add('hidden');
+            
+            // Show sprite selector when game is running
+            document.getElementById('spriteSelector').style.display = 'block';
+            
+            // Hide unlock popup if it's showing
+            document.getElementById('unlockPopup').style.display = 'none';
+            
+            updateUI();
+            
+            // Start spawning enemies
+            spawnWave();
+        }
+
+        function showLevelSelect() {
+            document.getElementById('menu').classList.add('hidden');
+            document.getElementById('levelSelect').classList.remove('hidden');
+            
+            // Hide sprite selector during level select
+            document.getElementById('spriteSelector').style.display = 'none';
+            
+            // Show wave 6 button only if unlocked
+            const wave6Btn = document.getElementById('wave6Btn');
+            if (game.unlockedWave6) {
+                wave6Btn.style.display = 'inline-block';
+            } else {
+                wave6Btn.style.display = 'none';
+            }
+        }
+
+        function showMainMenu() {
+            document.getElementById('levelSelect').classList.add('hidden');
+            document.getElementById('menu').classList.remove('hidden');
+            
+            // Hide sprite selector during main menu
+            document.getElementById('spriteSelector').style.display = 'none';
+            
+            // Ensure menu music is playing
+            if (game.audio.menu && game.audio.menu.paused) {
+                game.audio.menu.play().catch(e => console.log('[AUDIO] Menu music autoplay blocked'));
+            }
+        }
+
+        function generateRandomPath() {
+            const paths = [
+                // Path 1: Straight with close parallel sections
+                [
+                    {x: -50, y: 200},
+                    {x: 150, y: 200},
+                    {x: 150, y: 100},
+                    {x: 250, y: 100},
+                    {x: 250, y: 300}, // Close to previous section
+                    {x: 350, y: 300},
+                    {x: 350, y: 150}, // Close to previous section
+                    {x: 450, y: 150},
+                    {x: 450, y: 250}, // Close to previous section
+                    {x: 550, y: 250},
+                    {x: 550, y: 100},
+                    {x: 650, y: 100},
+                    {x: 650, y: 200}, // Close to previous section
+                    {x: 750, y: 200},
+                    {x: 850, y: 200}
+                ],
+                // Path 2: Zigzag with close sections
+                [
+                    {x: -50, y: 150},
+                    {x: 100, y: 150},
+                    {x: 100, y: 250}, // Close to previous
+                    {x: 200, y: 250},
+                    {x: 200, y: 350},
+                    {x: 300, y: 350},
+                    {x: 300, y: 250}, // Close to previous
+                    {x: 400, y: 250},
+                    {x: 400, y: 150}, // Close to previous
+                    {x: 500, y: 150},
+                    {x: 500, y: 250}, // Close to previous
+                    {x: 600, y: 250},
+                    {x: 600, y: 350}, // Close to previous
+                    {x: 700, y: 350},
+                    {x: 850, y: 350}
+                ],
+                // Path 3: S-curve with close sections
+                [
+                    {x: -50, y: 300},
+                    {x: 100, y: 300},
+                    {x: 100, y: 200}, // Close to previous
+                    {x: 200, y: 200},
+                    {x: 200, y: 100},
+                    {x: 300, y: 100},
+                    {x: 300, y: 200}, // Close to previous
+                    {x: 400, y: 200},
+                    {x: 400, y: 300}, // Close to previous
+                    {x: 500, y: 300},
+                    {x: 500, y: 200}, // Close to previous
+                    {x: 600, y: 200},
+                    {x: 600, y: 100}, // Close to previous
+                    {x: 700, y: 100},
+                    {x: 850, y: 100}
+                ]
+            ];
+            
+            return paths[Math.floor(Math.random() * paths.length)];
+        }
+
+
+
+        function spawnWave() {
+            console.log(`[WAVE] Starting wave ${game.wave}`);
+            game.waveInProgress = true;
+            game.enemiesSpawned = 0;
+            game.enemiesDefeated = 0;
+            
+            // Generate new path only for wave 1 and wave 6 (new level)
+            if (game.wave === 1) {
+                // Wave 1: Generate new random path
+                console.log('[PATH] Generating new random path for wave 1');
+                pathPoints = generateRandomPath();
+                game.totalEnemiesInWave = 6; // Reduced enemies for wave 1
+                console.log(`[ENEMIES] Wave 1: ${game.totalEnemiesInWave} enemies`);
+                spawnNextEnemy();
+            } else if (game.wave === 6) {
+                // Wave 6: New level - generate new path
+                console.log('[PATH] Generating new level path for wave 6');
+                pathPoints = generateRandomPath(); // Use regular path generation
+                game.totalEnemiesInWave = 15; // More enemies for wave 6
+                console.log(`[ENEMIES] Wave 6: ${game.totalEnemiesInWave} enemies`);
+                spawnNextEnemy();
+            } else {
+                // Waves 2-5: Keep the same path from wave 1
+                console.log(`[PATH] Reusing path from wave 1 for wave ${game.wave}`);
+                game.totalEnemiesInWave = game.wave === 2 ? 10 : 12; // Reduced enemy counts
+                console.log(`[ENEMIES] Wave ${game.wave}: ${game.totalEnemiesInWave} enemies`);
+                spawnNextEnemy();
+            }
+        }
+
+        function spawnNextEnemy() {
+            if (game.enemiesSpawned >= game.totalEnemiesInWave) {
+                console.log(`[SPAWN] All ${game.totalEnemiesInWave} enemies spawned`);
+                return; // All enemies spawned
+            }
+            
+            let enemyType;
+            
+            if (game.wave === 1) {
+                // Wave 1: Only basic enemies
+                enemyType = 'enemy_basic';
+            } else if (game.wave === 2) {
+                // Wave 2: Mix of basic and spider (fast) enemies
+                enemyType = game.enemiesSpawned < 8 ? 'enemy_basic' : 'enemy_spider';
+            } else if (game.wave === 3) {
+                // Wave 3: Mix of basic and spider, few tanks
+                enemyType = game.enemiesSpawned < 8 ? (game.enemiesSpawned % 2 === 0 ? 'enemy_basic' : 'enemy_spider') : 'enemy_tank';
+            } else if (game.wave >= 4 && game.wave <= 5) {
+                // Wave 4-5: Even distribution of all enemy types
+                const enemyTypes = ['enemy_basic', 'enemy_spider', 'enemy_tank'];
+                const typeIndex = game.enemiesSpawned % 3;
+                enemyType = enemyTypes[typeIndex];
+            } else if (game.wave === 6) {
+                // Wave 6: Mix of all types with more tanks
+                const enemyTypes = ['enemy_basic', 'enemy_spider', 'enemy_tank'];
+                if (game.enemiesSpawned < 5) {
+                    enemyType = enemyTypes[game.enemiesSpawned % 3];
+                } else {
+                    // More tanks in the second half
+                    enemyType = game.enemiesSpawned % 2 === 0 ? 'enemy_tank' : enemyTypes[game.enemiesSpawned % 2];
+                }
+            }
+            
+            console.log(`[SPAWN] Spawning enemy ${game.enemiesSpawned + 1}/${game.totalEnemiesInWave} - Type: ${enemyType}`);
+            spawnEnemy(enemyType);
+            game.enemiesSpawned++;
+            
+            // Schedule next enemy spawn (scaled with game speed)
+            if (game.enemiesSpawned < game.totalEnemiesInWave) {
+                const spawnDelay = game.wave === 1 ? 2000 : 1200; // Slower spawning for wave 1
+                console.log(`[SPAWN] Next enemy in ${spawnDelay / game.gameSpeed}ms (game speed: ${game.gameSpeed}x)`);
+                setTimeout(spawnNextEnemy, spawnDelay / game.gameSpeed);
+            }
+        }
+
+        function completeWave() {
+            game.waveInProgress = false;
+            console.log(`[WAVE] Wave ${game.wave} completed! Enemies defeated: ${game.enemiesDefeated}/${game.totalEnemiesInWave}, Score: ${game.score}`);
+            
+            // Show upgrade menu between waves
+            showUpgradeMenu();
+        }
+
+        function spawnEnemy(type) {
+            try {
+                // Scale enemy stats with wave number for progressive difficulty
+                const waveMultiplier = game.wave === 1 ? 0.8 : 1 + (game.wave - 1) * 0.15; // Reduced scaling
+                
+                // Reduced base stats for better balance
+                const baseHealth = type === 'enemy_tank' ? 150 : type === 'enemy_spider' ? 60 : 80;
+                const baseDamage = type === 'enemy_tank' ? 15 : type === 'enemy_spider' ? 12 : 8;
+                
+                const health = Math.floor(baseHealth * waveMultiplier);
+                const damage = Math.floor(baseDamage * waveMultiplier);
+                
+                const enemy = {
+                    x: pathPoints[0].x,
+                    y: pathPoints[0].y,
+                    type: type,
+                    health: health,
+                    maxHealth: health,
+                    speed: type === 'enemy_spider' ? 0.015 : type === 'enemy_tank' ? 0.005 : (game.wave === 1 ? 0.008 : 0.01),
+                    width: 40,
+                    height: 40,
+                    pathIndex: 0,
+                    pathProgress: 0,
+                    damage: damage
+                };
+                
+                console.log(`[ENEMY] Created ${type} - Health: ${health}, Damage: ${damage}, Wave Multiplier: ${waveMultiplier}`);
+                game.enemies.push(enemy);
+            } catch (error) {
+                console.error(`[ERROR] Failed to spawn enemy ${type}:`, error);
+            }
+        }
+
+
+
+        function handleClick(e) {
+            if (!game.isRunning || game.turretsPlaced >= game.maxTurrets) return;
+            
+            const rect = game.canvas.getBoundingClientRect();
+            const canvas = game.canvas;
+            
+            // Calculate scale factor
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            
+            // Convert screen coordinates to canvas coordinates
+            const x = (e.clientX - rect.left) * scaleX;
+            const y = (e.clientY - rect.top) * scaleY;
+            
+            // Allow placement anywhere on the canvas
+            placeTurret(x, y);
+            
+            // Log mouse click for debugging
+            createLogEntry('debug', 'Mouse click', { x: x, y: y, screenX: e.clientX, screenY: e.clientY });
+        }
+
+
+
+        function handleMouseMove(e) {
+            const rect = game.canvas.getBoundingClientRect();
+            const canvas = game.canvas;
+            
+            // Calculate scale factor
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            
+            // Convert screen coordinates to canvas coordinates
+            game.mouseX = (e.clientX - rect.left) * scaleX;
+            game.mouseY = (e.clientY - rect.top) * scaleY;
+        }
+
+        function placeTurret(x, y) {
+            const cost = getSoldierCost(game.selectedSprite);
+            
+            console.log(`[TURRET] Attempting to place ${game.selectedSprite} at (${x}, ${y}) - Cost: ${cost}, Credits: ${game.credits}`);
+            
+            // Check if player has enough credits
+            if (game.credits < cost) {
+                console.log(`[TURRET] Not enough credits! Need ${cost}, have ${game.credits}`);
+                return;
+            }
+            
+            const turret = {
+                x: x,
+                y: y,
+                range: game.turretRange,
+                damage: game.turretDamage,
+                fireRate: game.turretFireRate,
+                lastFired: 0,
+                width: 40,
+                height: 40,
+                sprite: game.selectedSprite
+            };
+            
+            // Special properties for Zap Soldier
+            if (game.selectedSprite === 'player_zap') {
+                turret.damage = game.turretDamage + 5; // Reduced damage bonus for balance
+                turret.range = game.turretRange + 30; // Extra range
+                turret.fireRate = Math.max(200, game.turretFireRate - 200); // Slightly faster firing
+            }
+            
+            // Deduct credits and place turret
+            game.credits -= cost;
+            game.turrets.push(turret);
+            game.turretsPlaced++;
+            console.log(`[TURRET] Placed ${game.selectedSprite} successfully - Credits remaining: ${game.credits}, Turrets placed: ${game.turretsPlaced}/${game.maxTurrets}`);
+            updateUI();
+        }
+
+        function getSoldierCost(spriteType) {
+            switch(spriteType) {
+                case 'player_zap':
+                    return 200;
+                case 'player':
+                default:
+                    return 100;
+            }
+        }
+
+        function setupVolumeControl() {
+            const volumeSlider = document.getElementById('volumeSlider');
+            const volumeLabel = document.querySelector('#volumeControl label');
+            
+            // Set initial volume to 50%
+            volumeSlider.value = 50;
+            const initialVolume = 0.5; // 50%
+            setGameVolume(initialVolume);
+            console.log('[VOLUME] Volume slider set to 50%');
+            
+            // Update volume when slider changes
+            volumeSlider.addEventListener('input', (e) => {
+                const volume = e.target.value / 100;
+                setGameVolume(volume);
+                
+                // Update label emoji based on volume
+                if (volume === 0) {
+                    volumeLabel.textContent = '🔇';
+                } else if (volume < 0.3) {
+                    volumeLabel.textContent = '🔈';
+                } else if (volume < 0.7) {
+                    volumeLabel.textContent = '🔉';
+                } else {
+                    volumeLabel.textContent = '🔊';
+                }
+            });
+            
+            // Set initial emoji to 🔉 for 50%
+            volumeLabel.textContent = '🔉';
+        }
+        
+        function startRandomGameMusic() {
+            if (game.gameMusicTracks.length > 0) {
+                const randomTrack = game.gameMusicTracks[Math.floor(Math.random() * game.gameMusicTracks.length)];
+                console.log(`[AUDIO] Starting game music: ${randomTrack.src.split('/').pop()}`);
+                
+                // Stop all other game music tracks to prevent overlap
+                game.gameMusicTracks.forEach(track => {
+                    if (track !== randomTrack) {
+                        track.pause();
+                        track.currentTime = 0;
+                    }
+                });
+                
+                randomTrack.play().then(() => {
+                    console.log('[AUDIO] Game music started successfully');
+                    // Ensure menu music is still stopped
+                    if (game.audio.menu) {
+                        game.audio.menu.pause();
+                        game.audio.menu.currentTime = 0;
+                        game.audio.menu.muted = true;
+                    }
+                }).catch(e => {
+                    console.log('[AUDIO] Game music autoplay blocked:', e);
+                    // Try again after a short delay
+                    setTimeout(() => {
+                        randomTrack.play().catch(e2 => console.log('[AUDIO] Game music still blocked on retry'));
+                    }, 500);
+                });
+                game.currentMusic = randomTrack;
+            } else {
+                console.log('[AUDIO] No game music tracks available');
+            }
+        }
+        
+        function stopAllGameMusic() {
+            // Stop current music
+            if (game.currentMusic) {
+                game.currentMusic.pause();
+                game.currentMusic.currentTime = 0;
+            }
+            
+            // Stop all game music tracks
+            game.gameMusicTracks.forEach(track => {
+                track.pause();
+                track.currentTime = 0;
+            });
+            
+            // Also ensure menu music is stopped
+            if (game.audio.menu) {
+                game.audio.menu.pause();
+                game.audio.menu.currentTime = 0;
+                game.audio.menu.muted = true;
+            }
+            
+            console.log('[AUDIO] All game music stopped');
+        }
+        
+        function setGameVolume(volume) {
+            // Set volume for all audio elements
+            if (game.audio.menu) {
+                game.audio.menu.volume = volume;
+            }
+            if (game.currentMusic) {
+                game.currentMusic.volume = volume;
+            }
+            
+            // Set volume for all game music tracks
+            game.gameMusicTracks.forEach(track => {
+                track.volume = volume;
+            });
+        }
+
+        function setupSpriteSelector() {
+            const spriteOptions = document.querySelectorAll('.spriteOption');
+            spriteOptions.forEach(option => {
+                option.addEventListener('click', () => {
+                    const spriteType = option.dataset.sprite;
+                    
+                    // Check if sprite is unlocked
+                    if (!game.unlockedSprites.includes(spriteType)) {
+                        return; // Don't allow selection of locked sprites
+                    }
+                    
+                    // Remove selected class from all options
+                    spriteOptions.forEach(opt => opt.classList.remove('selected'));
+                    // Add selected class to clicked option
+                    option.classList.add('selected');
+                    // Update game state
+                    game.selectedSprite = spriteType;
+                });
+            });
+            
+            // Update sprite selector display and ensure only first soldier is selected initially
+            updateSpriteSelector();
+            
+            // Ensure the first soldier is selected by default
+            const firstSoldier = document.querySelector('[data-sprite="player"]');
+            if (firstSoldier) {
+                firstSoldier.classList.add('selected');
+                game.selectedSprite = 'player';
+            }
+        }
+
+        function updateSpriteSelector() {
+            const spriteOptions = document.querySelectorAll('.spriteOption');
+            spriteOptions.forEach(option => {
+                const spriteType = option.dataset.sprite;
+                if (game.unlockedSprites.includes(spriteType)) {
+                    option.classList.remove('locked');
+                    // Show the option if it's unlocked
+                    option.classList.remove('hidden');
+                } else {
+                    option.classList.add('locked');
+                    // Hide options that aren't unlocked yet (except the first soldier)
+                    if (spriteType !== 'player') {
+                        option.classList.add('hidden');
+                    }
+                }
+            });
+            
+            // Ensure the first soldier is selected by default
+            const firstSoldier = document.querySelector('[data-sprite="player"]');
+            if (firstSoldier && !document.querySelector('.spriteOption.selected')) {
+                firstSoldier.classList.add('selected');
+                game.selectedSprite = 'player';
+            }
+        }
+
+        function unlockSprite(spriteType) {
+            if (!game.unlockedSprites.includes(spriteType)) {
+                game.unlockedSprites.push(spriteType);
+                updateSpriteSelector();
+                showUnlockPopup(spriteType);
+                
+                // Add the new soldier option to the bottom of the selector
+                addSoldierOption(spriteType);
+            }
+        }
+
+        function showUnlockPopup(spriteType) {
+            const popup = document.getElementById('unlockPopup');
+            popup.style.display = 'block';
+            
+            // Pause the game completely until user clicks Continue
+            game.gameSpeed = 0;
+            game.isRunning = false;
+            game.showingUnlockPopup = true;
+            
+            console.log('[UNLOCK] Zapper unlock popup shown - game paused');
+        }
+
+        function addSoldierOption(spriteType) {
+            const spriteSelector = document.getElementById('spriteSelector');
+            const unitNames = {
+                'player': 'Soldier (100)',
+                'player_zap': 'Zapper (200)',
+                'enemy_spider': 'Fast Unit (100)',
+                'enemy_tank': 'Tank Unit (100)',
+                'enemy_basic': 'Alternative Unit (100)'
+            };
+            
+            const unitName = unitNames[spriteType] || 'Unknown Unit';
+            
+            // Create new button
+            const newButton = document.createElement('button');
+            newButton.className = 'spriteOption';
+            newButton.dataset.sprite = spriteType;
+            newButton.textContent = unitName;
+            
+            // Add click event listener
+            newButton.addEventListener('click', () => {
+                const spriteOptions = document.querySelectorAll('.spriteOption');
+                spriteOptions.forEach(opt => opt.classList.remove('selected'));
+                newButton.classList.add('selected');
+                game.selectedSprite = spriteType;
+            });
+            
+            // Add to the bottom of the selector (before the closing div)
+            spriteSelector.appendChild(newButton);
+        }
+
+        function closeUnlockPopup() {
+            const popup = document.getElementById('unlockPopup');
+            popup.style.display = 'none';
+            
+            // Resume the game
+            game.gameSpeed = 1;
+            game.isRunning = true;
+            game.showingUnlockPopup = false;
+            
+            console.log('[UNLOCK] Zapper unlock popup closed - game resumed');
+        }
+
+        function toggleFastForward() {
+            // Cycle through speeds: Normal (1x) -> Fast (3x) -> Super Fast (5x) -> Normal
+            if (game.gameSpeed === 1) {
+                game.gameSpeed = 3;
+                game.fastForward = true;
+                console.log(`[SPEED] Game speed changed to 3x`);
+            } else if (game.gameSpeed === 3) {
+                game.gameSpeed = 5;
+                game.fastForward = true;
+                console.log(`[SPEED] Game speed changed to 5x`);
+            } else {
+                game.gameSpeed = 1;
+                game.fastForward = false;
+                console.log(`[SPEED] Game speed changed to 1x`);
+            }
+            
+            // Update game speed display with text labels
+            const speedDisplay = document.getElementById('gameSpeedDisplay');
+            if (speedDisplay) {
+                if (game.gameSpeed === 1) {
+                    speedDisplay.textContent = 'Normal';
+                } else if (game.gameSpeed === 3) {
+                    speedDisplay.textContent = 'Fast';
+                } else if (game.gameSpeed === 5) {
+                    speedDisplay.textContent = 'Faster';
+                }
+            }
+        }
+
+        function update() {
+            try {
+                if (!game.isRunning || game.showingUpgrades || game.showingUnlockPopup || game.gameSpeed === 0) return;
+            
+            // Update enemies along path
+            for (let i = game.enemies.length - 1; i >= 0; i--) {
+                const enemy = game.enemies[i];
+                
+                // Move along path with constant speed
+                if (enemy.pathIndex < pathPoints.length - 1) {
+                    const currentPoint = pathPoints[enemy.pathIndex];
+                    const nextPoint = pathPoints[enemy.pathIndex + 1];
+                    
+                    // Calculate distance between points
+                    const segmentLength = Math.sqrt(
+                        Math.pow(nextPoint.x - currentPoint.x, 2) + 
+                        Math.pow(nextPoint.y - currentPoint.y, 2)
+                    );
+                    
+                    // Move at constant speed (pixels per second)
+                    const pixelsPerSecond = enemy.speed * 60 * game.gameSpeed; // Apply game speed
+                    const progressPerFrame = pixelsPerSecond / segmentLength; // Remove double scaling
+                    
+                    enemy.pathProgress += progressPerFrame;
+                    
+                    if (enemy.pathProgress >= 1) {
+                        enemy.pathIndex++;
+                        enemy.pathProgress = 0;
+                    } else {
+                        enemy.x = currentPoint.x + (nextPoint.x - currentPoint.x) * enemy.pathProgress;
+                        enemy.y = currentPoint.y + (nextPoint.y - currentPoint.y) * enemy.pathProgress;
+                    }
+                } else {
+                    // Enemy reached the end
+                    game.enemies.splice(i, 1);
+                    game.enemiesDefeated++;
+                    game.lives -= enemy.damage;
+                    updateUI();
+                    
+                    // Check if wave is complete
+                    if (game.enemiesDefeated >= game.totalEnemiesInWave && game.enemies.length === 0) {
+                        completeWave();
+                    }
+                    
+                    if (game.lives <= 0) {
+                        gameOver();
+                    }
+                }
+            }
+            
+            // Update turrets
+            game.turrets.forEach(turret => {
+                const now = Date.now();
+                // Scale fire rate with game speed (faster game = faster firing)
+                const scaledFireRate = turret.fireRate / game.gameSpeed;
+                if (now - turret.lastFired > scaledFireRate) {
+                    const target = findTarget(turret);
+                    if (target) {
+                        fireBullet(turret, target);
+                        turret.lastFired = now;
+                    }
+                }
+            });
+            
+            // Update projectiles
+            for (let i = game.bullets.length - 1; i >= 0; i--) {
+                const projectile = game.bullets[i];
+                projectile.x += projectile.vx;
+                projectile.y += projectile.vy;
+                
+                // Check collision with the specific target
+                if (projectile.target && checkCollision(projectile, projectile.target)) {
+                    const oldHealth = projectile.target.health;
+                    projectile.target.health -= projectile.damage;
+                    game.bullets.splice(i, 1);
+                    
+                    console.log(`[COLLISION] ${projectile.type} hit ${projectile.target.type} - Damage: ${projectile.damage}, Health: ${oldHealth} → ${projectile.target.health}`);
+                    
+                    if (projectile.target.health <= 0) {
+                        const index = game.enemies.indexOf(projectile.target);
+                        if (index > -1) {
+                            game.enemies.splice(index, 1);
+                            game.enemiesDefeated++;
+                            
+                            // Add score based on enemy type
+                            let scoreValue = 10; // Default for basic enemy
+                            if (projectile.target.type === 'enemy_spider') {
+                                scoreValue = 12; // Fast enemy
+                            } else if (projectile.target.type === 'enemy_tank') {
+                                scoreValue = 17; // Tank enemy
+                            }
+                            // Boss scoring would be 25, but we don't have bosses currently
+                            
+                            game.score += scoreValue;
+                            console.log(`[ENEMY] ${projectile.target.type} defeated! Added ${scoreValue} points. Enemies defeated: ${game.enemiesDefeated}/${game.totalEnemiesInWave}`);
+                            updateUI();
+                            
+                            // Check if wave is complete
+                            if (game.enemiesDefeated >= game.totalEnemiesInWave && game.enemies.length === 0) {
+                                completeWave();
+                            }
+                        }
+                    }
+                    continue;
+                }
+                
+                // Remove projectiles that are off screen (with more generous bounds)
+                if (projectile.x < -50 || projectile.x > game.canvas.width + 50 || 
+                    projectile.y < -50 || projectile.y > game.canvas.height + 50) {
+                    game.bullets.splice(i, 1);
+                }
+            }
+            
+            // Wave completion is now handled by completeWave() function
+            // when enemies are defeated or reach the end
+            } catch (error) {
+                console.error('[ERROR] Update loop crashed:', error);
+                // Try to recover by resetting game state
+                game.isRunning = false;
+                game.showingUpgrades = true;
+            }
+        }
+
+        function findTarget(turret) {
+            if (game.enemies.length === 0) return null;
+            
+            // Find the enemy that has progressed furthest along the path
+            let firstEnemy = game.enemies[0];
+            let maxProgress = firstEnemy.pathIndex + firstEnemy.pathProgress;
+            
+            game.enemies.forEach(enemy => {
+                const enemyProgress = enemy.pathIndex + enemy.pathProgress;
+                if (enemyProgress > maxProgress) {
+                    maxProgress = enemyProgress;
+                    firstEnemy = enemy;
+                }
+            });
+            
+            // Check if the first enemy is in range
+            const distance = Math.sqrt(
+                Math.pow(firstEnemy.x - turret.x, 2) + 
+                Math.pow(firstEnemy.y - turret.y, 2)
+            );
+            
+            if (distance <= turret.range) {
+                return firstEnemy;
+            }
+            
+            return null;
+        }
+
+        function fireBullet(turret, target) {
+            // Calculate where the target will be when bullet arrives
+            const bulletSpeed = 8; // Keep bullet speed constant regardless of game speed
+            const distance = Math.sqrt(
+                Math.pow(target.x - turret.x, 2) + 
+                Math.pow(target.y - turret.y, 2)
+            );
+            const timeToTarget = distance / bulletSpeed;
+            
+            // Predict target position (simplified prediction that works at all speeds)
+            const predictedX = target.x + (target.speed * 60 * timeToTarget);
+            const predictedY = target.y;
+            
+            const angle = Math.atan2(predictedY - turret.y, predictedX - turret.x);
+            
+            console.log(`[BULLET] Firing from turret at (${Math.round(turret.x)}, ${Math.round(turret.y)}) at target at (${Math.round(target.x)}, ${Math.round(target.y)}) - Distance: ${Math.round(distance)}, Angle: ${Math.round(angle * 180 / Math.PI)}°`);
+            
+            // Determine projectile type based on turret sprite
+            let projectileType = 'bullet';
+            let projectileSize = 40;
+            
+            if (turret.sprite === 'player_zap') {
+                projectileType = 'bolt';
+                projectileSize = 50; // Slightly larger bolt
+            }
+            
+            const projectile = {
+                x: turret.x,
+                y: turret.y,
+                vx: Math.cos(angle) * bulletSpeed,
+                vy: Math.sin(angle) * bulletSpeed,
+                damage: turret.damage,
+                width: projectileSize,
+                height: projectileSize,
+                type: projectileType,
+                target: target // Store reference to target
+            };
+            
+            game.bullets.push(projectile);
+            console.log(`[BULLET] Created ${projectileType} projectile - Damage: ${projectile.damage}, Size: ${projectileSize}`);
+        }
+
+        function checkCollision(obj1, obj2) {
+            // Use enemy sprite size for bullet collision (40x40)
+            const bulletSize = 40;
+            return obj1.x < obj2.x + obj2.width &&
+                   obj1.x + bulletSize > obj2.x &&
+                   obj1.y < obj2.y + obj2.height &&
+                   obj1.y + bulletSize > obj2.y;
+        }
+
+        function render() {
+            try {
+                // Draw background for waves 1-5
+                if (game.wave <= 5) {
+                    if (game.backgroundImage && game.backgroundImage.complete) {
+                        // Draw the zone 1 background as the base layer
+                        game.ctx.drawImage(game.backgroundImage, 0, 0, game.canvas.width, game.canvas.height);
+                    } else {
+                        // Fallback space background with stars
+                        if (game.backgroundImage) {
+                            console.log('Background image not ready yet, using fallback');
+                        } else {
+                            console.log('No background image loaded, using fallback');
+                        }
+                        game.ctx.fillStyle = '#000';
+                        game.ctx.fillRect(0, 0, game.canvas.width, game.canvas.height);
+                        
+                        // Draw stars
+                        game.ctx.fillStyle = '#fff';
+                        for (let i = 0; i < 50; i++) {
+                            const x = (i * 37) % game.canvas.width;
+                            const y = (i * 73) % game.canvas.height;
+                            game.ctx.fillRect(x, y, 1, 1);
+                        }
+                    }
+                } else {
+                    // For wave 6, use dark background
+                    game.ctx.fillStyle = '#111';
+                    game.ctx.fillRect(0, 0, game.canvas.width, game.canvas.height);
+                }
+            
+            // Draw path only when game is running and not showing upgrades
+            // Path stays the same from wave 1-5, changes only for wave 6
+            if (game.isRunning && !game.showingUpgrades) {
+                // Draw transparent track overlay
+                game.ctx.strokeStyle = 'rgba(102, 102, 102, 0.7)'; // Semi-transparent gray
+                game.ctx.lineWidth = 3;
+                game.ctx.beginPath();
+                game.ctx.moveTo(pathPoints[0].x, pathPoints[0].y);
+                
+                for (let i = 1; i < pathPoints.length; i++) {
+                    game.ctx.lineTo(pathPoints[i].x, pathPoints[i].y);
+                }
+                game.ctx.stroke();
+                
+                // Draw path points (for debugging) - also semi-transparent
+                game.ctx.fillStyle = 'rgba(68, 68, 68, 0.7)';
+                pathPoints.forEach(point => {
+                    game.ctx.beginPath();
+                    game.ctx.arc(point.x, point.y, 5, 0, Math.PI * 2);
+                    game.ctx.fill();
+                });
+            }
+            
+            // Draw turrets
+            game.turrets.forEach(turret => {
+                const spriteKey = turret.sprite || 'player';
+                const sprite = game.sprites[spriteKey];
+                
+                if (sprite) {
+                    // Find the closest enemy to determine facing direction
+                    const target = findTarget(turret);
+                    let shouldFlip = false;
+                    
+                    if (target) {
+                        // Determine if enemy is in front (right side) or behind (left side)
+                        // Soldiers face left by default, so flip when enemy is behind (left side)
+                        shouldFlip = target.x < turret.x;
+                    }
+                    
+                    // Save context for transformations
+                    game.ctx.save();
+                    
+                    if (shouldFlip) {
+                        // Flip horizontally by scaling -1 on x-axis
+                        game.ctx.scale(-1, 1);
+                        game.ctx.drawImage(
+                            sprite,
+                            -turret.x - turret.width/2,
+                            turret.y - turret.height/2,
+                            turret.width,
+                            turret.height
+                        );
+                    } else {
+                        // Draw normally (facing left by default)
+                        game.ctx.drawImage(
+                            sprite,
+                            turret.x - turret.width/2,
+                            turret.y - turret.height/2,
+                            turret.width,
+                            turret.height
+                        );
+                    }
+                    
+                    game.ctx.restore();
+                } else {
+                    game.ctx.fillStyle = '#00ff00';
+                    game.ctx.fillRect(
+                        turret.x - turret.width/2,
+                        turret.y - turret.height/2,
+                        turret.width,
+                        turret.height
+                    );
+                }
+                
+                // Draw range circle
+                game.ctx.strokeStyle = 'rgba(0, 255, 0, 0.3)';
+                game.ctx.lineWidth = 1;
+                game.ctx.beginPath();
+                game.ctx.arc(turret.x, turret.y, turret.range, 0, Math.PI * 2);
+                game.ctx.stroke();
+            });
+            
+            // Draw enemies
+            game.enemies.forEach(enemy => {
+                const sprite = game.sprites[enemy.type];
+                if (sprite) {
+                    game.ctx.drawImage(sprite, enemy.x - enemy.width/2, enemy.y - enemy.height/2, enemy.width, enemy.height);
+                } else {
+                    game.ctx.fillStyle = '#ff0000';
+                    game.ctx.fillRect(enemy.x - enemy.width/2, enemy.y - enemy.height/2, enemy.width, enemy.height);
+                }
+                
+                // Draw health bar
+                const barWidth = enemy.width;
+                const barHeight = 4;
+                const healthPercent = enemy.health / enemy.maxHealth;
+                
+                game.ctx.fillStyle = '#333';
+                game.ctx.fillRect(enemy.x - barWidth/2, enemy.y - enemy.height/2 - 8, barWidth, barHeight);
+                game.ctx.fillStyle = '#0f0';
+                game.ctx.fillRect(enemy.x - barWidth/2, enemy.y - enemy.height/2 - 8, barWidth * healthPercent, barHeight);
+            });
+            
+            // Draw projectiles
+            game.bullets.forEach(projectile => {
+                const spriteKey = projectile.type || 'bullet';
+                const sprite = game.sprites[spriteKey];
+                
+                if (sprite) {
+                    // Add special effects for bolt projectiles
+                    if (projectile.type === 'bolt') {
+                        // Draw lightning trail effect
+                        game.ctx.strokeStyle = '#ffff00';
+                        game.ctx.lineWidth = 3;
+                        game.ctx.shadowColor = '#ffff00';
+                        game.ctx.shadowBlur = 8;
+                        game.ctx.beginPath();
+                        game.ctx.moveTo(projectile.x - projectile.vx * 2, projectile.y - projectile.vy * 2);
+                        game.ctx.lineTo(projectile.x, projectile.y);
+                        game.ctx.stroke();
+                        game.ctx.shadowBlur = 0;
+                    }
+                    
+                                // Calculate rotation angle based on velocity
+            const angle = Math.atan2(projectile.vy, projectile.vx);
+            const rotationAngle = angle - (270 * Math.PI / 180); // Adjust from 270 degree default
+            
+            // Debug: Log rotation angles (uncomment to debug)
+            // console.log(`Projectile velocity: (${projectile.vx}, ${projectile.vy}), Angle: ${angle * 180 / Math.PI}°, Rotation: ${rotationAngle * 180 / Math.PI}°`);
+                    
+                    // Save context, rotate, draw, restore
+                    game.ctx.save();
+                    game.ctx.translate(projectile.x, projectile.y);
+                    game.ctx.rotate(rotationAngle);
+                    game.ctx.drawImage(sprite, -projectile.width/2, -projectile.height/2, projectile.width, projectile.height);
+                    game.ctx.restore();
+                } else {
+                    // Fallback rendering based on projectile type
+                    if (projectile.type === 'bolt') {
+                        // Calculate rotation for fallback bolt
+                        const angle = Math.atan2(projectile.vy, projectile.vx);
+                        const rotationAngle = angle - (270 * Math.PI / 180);
+                        
+                        // Draw rotated lightning bolt effect
+                        game.ctx.save();
+                        game.ctx.translate(projectile.x, projectile.y);
+                        game.ctx.rotate(rotationAngle);
+                        
+                        game.ctx.fillStyle = '#ffff00';
+                        game.ctx.fillRect(-projectile.width/2, -projectile.height/2, projectile.width, projectile.height);
+                        
+                        // Add lightning glow effect
+                        game.ctx.shadowColor = '#ffff00';
+                        game.ctx.shadowBlur = 15;
+                        game.ctx.fillRect(-projectile.width/2, -projectile.height/2, projectile.width, projectile.height);
+                        game.ctx.shadowBlur = 0;
+                        
+                        game.ctx.restore();
+                    } else {
+                        // Calculate rotation for fallback bullet
+                        const angle = Math.atan2(projectile.vy, projectile.vx);
+                        const rotationAngle = angle - (270 * Math.PI / 180);
+                        
+                        // Draw rotated regular bullet
+                        game.ctx.save();
+                        game.ctx.translate(projectile.x, projectile.y);
+                        game.ctx.rotate(rotationAngle);
+                        
+                        game.ctx.fillStyle = '#ffff00';
+                        game.ctx.fillRect(-projectile.width/2, -projectile.height/2, projectile.width, projectile.height);
+                        
+                        // Add a glow effect
+                        game.ctx.shadowColor = '#ffff00';
+                        game.ctx.shadowBlur = 10;
+                        game.ctx.fillRect(-projectile.width/2, -projectile.height/2, projectile.width, projectile.height);
+                        game.ctx.shadowBlur = 0;
+                        
+                        game.ctx.restore();
+                    }
+                }
+            });
+            
+            } catch (error) {
+                console.error('[ERROR] Render loop crashed:', error);
+            }
+        }
+
+        function updateUI() {
+            document.getElementById('wave').textContent = game.wave;
+            document.getElementById('score').textContent = game.score;
+            document.getElementById('lives').textContent = game.lives;
+            document.getElementById('credits').textContent = game.credits;
+            document.getElementById('turretCountDisplay').textContent = game.turretsPlaced;
+            
+            // Update enemies remaining
+            const enemiesRemaining = game.totalEnemiesInWave - game.enemiesDefeated;
+            document.getElementById('enemiesRemainingDisplay').textContent = enemiesRemaining;
+        }
+
+        function showUpgradeMenu() {
+            game.showingUpgrades = true;
+            game.isRunning = false;
+            
+            // Complete pause - set speed to 0 and stop all activity
+            game.gameSpeed = 0;
+            game.waveInProgress = false;
+            
+            // Clear all enemies and bullets to ensure complete pause
+            game.enemies = [];
+            game.bullets = [];
+            
+            // Force update UI to reflect paused state
+            updateUI();
+            
+            // Hide sprite selector during upgrade menu
+            document.getElementById('spriteSelector').style.display = 'none';
+            
+            // Define all possible upgrades
+            const allUpgrades = [
+                { name: "Damage +10", effect: () => { game.turretDamage += 10; } },
+                { name: "Range +20", effect: () => { game.turretRange += 20; } },
+                { name: "HP +20", effect: () => { game.playerLives += 20; } },
+                { name: "Extra Credits +50", effect: () => { game.credits += 50; } }
+            ];
+            
+            // Generate 2 random upgrades
+            let availableUpgrades = [];
+            const upgradePool = [...allUpgrades];
+            
+            // 30% chance that one of the options is replaced with extra credits
+            const shouldReplaceWithCredits = Math.random() < 0.3;
+            
+            if (shouldReplaceWithCredits) {
+                // Remove one random upgrade and add extra credits
+                const randomIndex = Math.floor(Math.random() * 3); // 0, 1, or 2 (Damage, Range, or HP)
+                upgradePool.splice(randomIndex, 1);
+                console.log('[UPGRADE] 30% chance triggered - replacing one option with extra credits');
+            }
+            
+            // Pick 2 random upgrades from the pool
+            for (let i = 0; i < 2; i++) {
+                if (upgradePool.length > 0) {
+                    const randomIndex = Math.floor(Math.random() * upgradePool.length);
+                    availableUpgrades.push(upgradePool.splice(randomIndex, 1)[0]);
+                }
+            }
+            
+            let upgradeHTML = '<h2>Upgrade Earned!</h2>';
+            upgradeHTML += '<p style="color: #fff; margin: 10px 0;">Choose one of the following upgrades:</p>';
+            
+            // Create buttons for both options
+            availableUpgrades.forEach((upgrade, index) => {
+                upgradeHTML += `<button onclick="selectUpgrade(${index})" class="upgrade-button">${upgrade.name}</button><br>`;
+            });
+            
+            // Special message for wave 5 completion
+            if (game.wave === 5) {
+                upgradeHTML += '<p style="color: #0f0; margin-top: 10px;">Wave 6 unlocked! Level Select now available.</p>';
+            }
+            
+            document.getElementById('menu').classList.remove('hidden');
+            document.getElementById('menu').innerHTML = upgradeHTML;
+            
+            // Store available upgrades
+            game.availableUpgrades = availableUpgrades;
+            
+            // Ensure the buttons are clickable by focusing the first one
+            setTimeout(() => {
+                const upgradeButtons = document.querySelectorAll('.upgrade-button');
+                if (upgradeButtons.length > 0) {
+                    upgradeButtons[0].focus();
+                }
+            }, 100);
+        }
+
+        function selectUpgrade(index) {
+            const upgrade = game.availableUpgrades[index];
+            console.log(`[UPGRADE] Selected: ${upgrade.name}`);
+            upgrade.effect();
+            
+            // Unlock wave 6 if completing wave 5
+            if (game.wave === 5) {
+                game.unlockedWave6 = true;
+            }
+            
+            // Unlock Zap Soldier after completing wave 1
+            if (game.wave === 1) {
+                unlockSprite('player_zap');
+                // Show the zapper option in the selector
+                const zapperOption = document.querySelector('[data-sprite="player_zap"]');
+                if (zapperOption) {
+                    zapperOption.classList.remove('hidden');
+                }
+            }
+            
+            // Wave-specific credit and turret management
+            if (game.wave === 5) {
+                // Wave 6: Reset to 300 credits and clear everything
+                console.log(`[CREDITS] Wave 6 transition - Resetting to 300 credits, clearing turrets`);
+                game.credits = 300;
+                game.turrets = [];
+                game.turretsPlaced = 0;
+            } else {
+                // Waves 1-5: Add 100 credits and keep turrets
+                console.log(`[CREDITS] Wave ${game.wave} → ${game.wave + 1} - Adding 100 credits, keeping turrets. Credits: ${game.credits} → ${game.credits + 100}`);
+                game.credits += 100;
+            }
+            
+            // Hide menu and continue to next wave
+            document.getElementById('menu').classList.add('hidden');
+            game.showingUpgrades = false;
+            game.isRunning = true;
+            game.wave++;
+            
+            // Reset game speed to 1x for new wave
+            game.gameSpeed = 1;
+            game.fastForward = false;
+            console.log(`[SPEED] Reset to 1x for wave ${game.wave}`);
+            
+            // Update game speed display to show "Normal"
+            const speedDisplay = document.getElementById('gameSpeedDisplay');
+            if (speedDisplay) {
+                speedDisplay.textContent = 'Normal';
+            }
+            
+            // Resume game activity
+            game.gameSpeed = 1; // Restore normal game speed
+            game.enemies = [];
+            game.bullets = [];
+            game.waveInProgress = false;
+            
+            updateUI();
+            
+            // Show sprite selector again
+            document.getElementById('spriteSelector').style.display = 'block';
+            
+            // Start the next wave
+            spawnWave();
+        }
+
+        function resetGameState() {
+            // Reset all game state except unlockedWave6 and unlockedSprites
+            game.isRunning = false;
+            game.wave = 1;
+            game.score = 0;
+            game.lives = 100;
+            game.credits = 100; // Reset to 100 credits for wave 1
+            game.enemies = [];
+            game.turrets = [];
+            game.bullets = [];
+            game.turretsPlaced = 0;
+            game.maxTurrets = 3; // Reset to default
+            game.waveInProgress = false;
+            game.showingUpgrades = false;
+            game.showingUnlockPopup = false;
+            game.turretDamage = 25; // Increased damage for wave 1 balance
+            game.turretRange = 120;
+            game.turretFireRate = 600; // Faster firing for better balance
+            game.fastForward = false;
+            game.gameSpeed = 1;
+            // Reset wave tracking
+            game.enemiesSpawned = 0;
+            game.enemiesDefeated = 0;
+            game.totalEnemiesInWave = 0;
+            game.menuMusicStarted = false;
+            
+            // Reset UI
+            updateUI();
+            
+            // Reset sprite selector to default state
+            updateSpriteSelector();
+            
+            // Reset game speed display
+            const speedDisplay = document.getElementById('gameSpeedDisplay');
+            if (speedDisplay) {
+                speedDisplay.textContent = 'Normal';
+            }
+        }
+
+        function gameOver() {
+            // Reset game state
+            resetGameState();
+            
+            // Stop all game music and restart menu music
+            stopAllGameMusic();
+            if (game.audio.menu) {
+                game.audio.menu.currentTime = 0; // Reset to beginning
+                game.audio.menu.play().then(() => {
+                    console.log('[AUDIO] Menu music restarted after game over');
+                }).catch(e => {
+                    console.log('[AUDIO] Menu music autoplay blocked after game over');
+                });
+            }
+            
+            // Hide sprite selector when game is not running
+            document.getElementById('spriteSelector').style.display = 'none';
+            
+            // Show game over menu with retry button
+            document.getElementById('menu').classList.remove('hidden');
+            document.getElementById('levelSelect').classList.add('hidden');
+            
+            // Reset menu to game over state
+            document.getElementById('menu').innerHTML = `
+                <h1>Game Over</h1>
+                <p>Final Score: ${game.score}</p>
+                <button id="retryBtn">Retry</button>
+                <button id="levelSelectBtn" style="display: none;">Level Select</button>
+            `;
+            
+            // Re-add event listeners
+            document.getElementById('retryBtn').addEventListener('click', () => {
+                createLogEntry('info', 'Retry button clicked');
+                location.reload();
+            });
+            document.getElementById('levelSelectBtn').addEventListener('click', showLevelSelect);
+            
+            // Show level select button if wave 6 is unlocked
+            if (game.unlockedWave6) {
+                document.getElementById('levelSelectBtn').style.display = 'inline-block';
+            }
+        }
+
+        function gameLoop() {
+            update();
+            render();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Start the game when page loads
+        window.addEventListener('load', () => {
+            console.log('[LOAD] Page loaded, initializing game...');
+            initializeLogFile();
+            showSplashScreen();
+        });
+        
+        function showSplashScreen() {
+            const splashScreen = document.getElementById('splashScreen');
+            const progressBar = document.getElementById('progressBar');
+            const loadingText = document.getElementById('loadingText');
+            const splashLaunchBtn = document.getElementById('splashLaunchBtn');
+            const spaceStars = document.getElementById('spaceStars');
+            
+            // Create flying stars animation
+            function createStar() {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 3 + 's';
+                spaceStars.appendChild(star);
+                
+                // Remove star after animation
+                setTimeout(() => {
+                    if (star.parentNode) {
+                        star.parentNode.removeChild(star);
+                    }
+                }, 3000);
+            }
+            
+            // Create stars continuously
+            setInterval(createStar, 100);
+            
+            let progress = 0;
+            const loadingSteps = [
+                'Initializing...',
+                'Loading sprites...',
+                'Loading audio...',
+                'Setting up game engine...',
+                'Preparing defense protocols...',
+                'Ready for deployment'
+            ];
+            
+            const interval = setInterval(() => {
+                progress += 2;
+                progressBar.style.width = progress + '%';
+                
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    loadingText.textContent = 'Ready for deployment';
+                    
+                    // Show launch button with fade-in effect
+                    setTimeout(() => {
+                        createLogEntry('info', 'Showing launch button');
+                        splashLaunchBtn.style.display = 'block';
+                        splashLaunchBtn.style.opacity = '1';
+                        splashLaunchBtn.style.visibility = 'visible';
+                        splashLaunchBtn.style.position = 'fixed';
+                        splashLaunchBtn.style.bottom = '50px';
+                        splashLaunchBtn.style.left = '50%';
+                        splashLaunchBtn.style.transform = 'translateX(-50%)';
+                        createLogEntry('debug', 'Button properties', {
+                            display: splashLaunchBtn.style.display,
+                            opacity: splashLaunchBtn.style.opacity,
+                            visibility: splashLaunchBtn.style.visibility,
+                            position: splashLaunchBtn.style.position
+                        });
+                        setTimeout(() => {
+                            splashLaunchBtn.classList.add('fade-in');
+                        }, 100);
+                    }, 500);
+                } else {
+                    const stepIndex = Math.floor((progress / 100) * loadingSteps.length);
+                    loadingText.textContent = loadingSteps[stepIndex] || loadingSteps[loadingSteps.length - 1];
+                }
+            }, 50);
+            
+            // Add event listener for splash launch button
+            splashLaunchBtn.addEventListener('click', () => {
+                createLogEntry('info', 'Launch button clicked');
+                
+                // Prevent multiple clicks
+                splashLaunchBtn.disabled = true;
+                splashLaunchBtn.style.cursor = 'not-allowed';
+                
+                // Start menu music on first interaction (only if not already playing)
+                if (game.audio.menu && game.audio.menu.paused && !game.menuMusicStarted) {
+                    game.menuMusicStarted = true;
+                    game.audio.menu.play().then(() => {
+                        createLogEntry('info', 'Menu music started from splash screen');
+                    }).catch(e => {
+                        createLogEntry('warn', 'Menu music autoplay blocked from splash', { error: e.message });
+                    });
+                }
+                
+                // Hide splash screen and initialize game
+                createLogEntry('info', 'Hiding splash screen');
+                splashScreen.classList.add('splash-hidden');
+                splashScreen.style.display = 'none';
+                splashScreen.style.visibility = 'hidden';
+                createLogEntry('info', 'Splash screen hidden, initializing game');
+                init();
+                setupLaunchButtons();
+            });
+        }
+        
+        function setupLaunchButtons() {
+            const launchBtn = document.getElementById('launchBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            
+            if (launchBtn) {
+                launchBtn.addEventListener('click', () => {
+                    console.log('[LAUNCH] Launch button clicked');
+                    startGame();
+                });
+            }
+            
+            if (resetBtn) {
+                resetBtn.addEventListener('click', () => {
+                    console.log('[RESET] Reset button clicked');
+                    location.reload();
+                });
+            }
+        }
+        
+
+        
+
+        
+
+
+
+    </script>
+</body>
+</html> 
